@@ -9,7 +9,7 @@ export function buildMetadata({
     title,
     description = DEFAULT_DESCRIPTION,
     path = '',
-    ogImage = '/og-default.jpg',
+    ogImage = '/images/umbral-salon.webp',
 }: {
     title: string;
     description?: string;
@@ -34,8 +34,6 @@ export function buildMetadata({
             images: [
                 {
                     url: ogImage,
-                    width: 1200,
-                    height: 630,
                     alt: fullTitle,
                 },
             ],
