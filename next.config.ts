@@ -18,6 +18,15 @@ const nextConfig: NextConfig = {
     "/contacto": ["./node_modules/@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz"],
     "/presupuesto": ["./node_modules/@tesseract.js-data/spa/4.0.0_best_int/spa.traineddata.gz"],
   },
+  async redirects() {
+    // Keep visits from www on the same origin as the protected form actions.
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "www\\.multiserviciosvaro\\.com" }],
+      destination: "https://multiserviciosvaro.com/:path*",
+      permanent: true,
+    }];
+  },
   async headers() {
     return [{
       source: "/:path*",
