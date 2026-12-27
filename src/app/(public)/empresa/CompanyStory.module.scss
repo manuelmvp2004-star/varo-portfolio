@@ -1,0 +1,82 @@
+.scene {
+    background: #151515;
+    color: #f7f6f2;
+    margin-inline: calc(-1 * var(--home-gutter));
+}
+
+.stage {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    align-items: end;
+    min-height: clamp(29rem, 74svh, 42rem);
+    isolation: isolate;
+}
+
+.frame, .veil { position: absolute; inset: 0; }
+.frame {
+    overflow: hidden;
+    > span { height: 100%; }
+    img { object-fit: cover; object-position: 62% 52%; }
+    figcaption {
+        position: absolute;
+        bottom: .75rem;
+        right: var(--home-gutter);
+        padding: .2rem .55rem;
+        background: #171717;
+        color: #f7f6f2;
+        font-size: .73rem;
+        z-index: 1;
+    }
+}
+
+.veil {
+    background: linear-gradient(75deg, rgb(9 9 9 / .95), rgb(9 9 9 / .8) 44%, rgb(9 9 9 / .24)), rgb(0 0 0 / .15);
+}
+
+.sceneCopy {
+    z-index: 1;
+    width: min(81rem, calc(100% - var(--home-gutter) * 2));
+    margin-inline: auto;
+    padding: clamp(3rem, 8vw, 7rem) 0;
+    color: #f7f6f2;
+
+    h2 { font-size: clamp(2.75rem, 7vw, 7rem); max-width: 13ch; letter-spacing: -.065em; line-height: .96; }
+    p { margin-top: 1.15rem; color: #eeece7; max-width: 44ch; }
+    .kicker { margin-bottom: .95rem; font-size: .8rem; font-weight: 720; }
+}
+
+.scene[data-scroll-scene] {
+    --end-size: 1.65;
+    height: 260svh;
+    view-timeline: --camera block;
+
+    .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+    .frame { transform: scale(calc(.81 + .19 * var(--open, 0))); }
+    .frame img {
+        transform-origin: 63% 49%;
+        transform: scale(calc(1 + (var(--end-size) - 1) * var(--open, 0)));
+    }
+    .veil { opacity: var(--veil, 0); }
+    .sceneCopy:not([data-visible]) { opacity: 0; pointer-events: none; }
+    .sceneCopy { transition: opacity .27s ease; }
+
+    @supports (animation-timeline: view()) {
+        .frame, .frame img, .veil {
+            animation: widen auto ease-in-out both;
+            animation-timeline: --camera;
+            animation-range: contain 0% contain 81%;
+        }
+        .frame img { animation-name: enter-room; }
+        .veil { animation-name: shade; animation-range: contain 44% contain 64%; }
+    }
+}
+
+@media (max-width: 759px) {
+    .scene[data-scroll-scene] { height: 214svh; --end-size: 1.32; }
+    .veil { background: linear-gradient(0deg, #090909ed, #090909a6 68%, #09090933); }
+}
+
+@keyframes widen { from { transform: scale(.81); } to { transform: scale(1); } }
+@keyframes enter-room { from { transform: scale(1); } to { transform: scale(var(--end-size)); } }
+@keyframes shade { from { opacity: 0; } to { opacity: 1; } }

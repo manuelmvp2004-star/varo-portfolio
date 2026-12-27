@@ -1,4 +1,5 @@
 import type { NavItem } from '@/types';
+import { serviceLinks } from './services';
 
 export const navigation: NavItem[] = [
     { label: 'Inicio', href: '/' },
@@ -6,17 +7,9 @@ export const navigation: NavItem[] = [
     {
         label: 'Servicios',
         href: '/servicios',
-        children: [
-            { label: 'Pintura', href: '/servicios/pintura' },
-            { label: 'Pladur y Techos', href: '/servicios/pladur-techos' },
-            { label: 'Electricidad', href: '/servicios/electricidad' },
-            { label: 'Reformas Interiores', href: '/servicios/reformas-interiores' },
-            { label: 'Mantenimiento', href: '/servicios/mantenimiento' },
-            { label: 'Aislamiento y Acabados', href: '/servicios/aislamiento-acabados' },
-        ],
+        children: serviceLinks,
     },
     { label: 'Proyectos', href: '/proyectos' },
-    { label: 'Blog', href: '/blog' },
     { label: 'Zonas', href: '/zonas-de-servicio' },
     { label: 'Contacto', href: '/contacto' },
 ];

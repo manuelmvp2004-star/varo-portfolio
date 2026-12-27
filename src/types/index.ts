@@ -14,16 +14,16 @@ export interface FooterLinkGroup {
 }
 
 export interface Service {
-    id: string;
     slug: string;
     title: string;
     shortTitle: string;
     description: string;
-    longDescription?: string;
-    icon: string;
-    image?: string;
+    longDescription: string;
+    image: string;
+    alt: string;
     features: string[];
-    color?: string;
+    tip: string;
+    keywords?: string;
 }
 
 export interface Project {

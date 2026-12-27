@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-const BASE_URL = 'https://multiserviciosvaro.com';
+export const BASE_URL = 'https://multiserviciosvaro.com';
 const SITE_NAME = 'Multiservicios Varo';
 const DEFAULT_DESCRIPTION =
-    'Empresa especializada en pintura, pladur, electricidad, reformas interiores, mantenimiento y aislamiento en Lucena, Córdoba y resto de España. Presupuesto sin compromiso.';
+    'Pintura, pladur, tejados, fachadas y SATE, electricidad, fontanería, reformas y mantenimiento en Lucena y Córdoba. Presupuesto sin compromiso.';
 
 export function buildMetadata({
     title,
@@ -20,7 +20,7 @@ export function buildMetadata({
     const canonical = `${BASE_URL}${path}`;
 
     return {
-        title: fullTitle,
+        title,
         description,
         metadataBase: new URL(BASE_URL),
         alternates: {

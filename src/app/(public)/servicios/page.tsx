@@ -1,116 +1,46 @@
-import { Container } from '@/components/common/Container';
-import { SectionHeading } from '@/components/common/SectionHeading';
 import { ServicesPreview } from '@/components/home/ServicesPreview';
-import { FinalCTA } from '@/components/home/FinalCTA';
+import { SectionTopography } from '@/components/home/SectionTopography';
+import SnowCap from '@/components/common/SnowCap/SnowCap';
+import { EditorialScroll } from '@/components/motion/EditorialScroll';
+import { CurtainSequence, ScrollCurtain } from '@/components/motion/CurtainReveal/ScrollCurtain';
+import { RouteLink } from '@/components/motion/RouteLink';
 import { buildMetadata } from '@/lib/seo/metadata';
 import styles from './Servicios.module.scss';
-import { cn } from '@/lib/utils/cn';
 
 export const metadata = buildMetadata({
-    title: 'Nuestros Servicios',
-    description: 'Servicios técnicos de reforma, pintura, electricidad, mantenimiento y aislamiento con ejecución coordinada en Lucena, Córdoba y resto de España.',
+    title: 'Servicios de reformas y mantenimiento en Lucena',
+    description: 'Pintura, pladur, tejados, fachadas y SATE, electricidad, fontanería, reformas y mantenimiento en Lucena y Córdoba. Elige los trabajos para tu presupuesto.',
     path: '/servicios',
+    ogImage: '/images/pintura-arco.webp',
 });
-
-const guarantees = [
-    'Presupuesto claro y alcance definido desde el inicio',
-    'Coordinación real entre gremios y control de tiempos',
-    'Entrega con revisión final y criterios de calidad acordados',
-];
-
-const sectors = [
-    {
-        title: 'Vivienda particular',
-        description:
-            'Reformas parciales o integrales con foco en confort, durabilidad de acabados y mínima fricción durante la obra.',
-    },
-    {
-        title: 'Locales comerciales',
-        description:
-            'Adecuaciones técnicas para apertura, actualización o mejora de espacios de venta y atención al cliente.',
-    },
-    {
-        title: 'Oficinas y despachos',
-        description:
-            'Intervenciones por fases para mejorar funcionalidad, imagen corporativa y rendimiento del entorno de trabajo.',
-    },
-    {
-        title: 'Comunidades y patrimonio',
-        description:
-            'Mantenimiento preventivo y correctivo para zonas comunes, elementos técnicos y mejoras de eficiencia.',
-    },
-];
 
 export default function ServiciosPage() {
     return (
-        <>
-            <section className={cn(styles.hero, 'section--dark')}>
-                <Container>
-                    <div className={styles.heroTop} data-page-reveal data-page-y="24">
-                        <SectionHeading
-                            eyebrow="Servicios"
-                            title="Especialidades técnicas bajo un mismo estándar de ejecución"
-                            subtitle="Integramos oficios clave para resolver reformas y mantenimiento con un enfoque único: planificación rigurosa, calidad consistente y comunicación clara."
-                            light
-                        />
-                    </div>
-
-                    <ul className={styles.guarantees} data-page-stagger="0.08" data-page-y="14">
-                        {guarantees.map((item) => (
-                            <li key={item} className={styles.guaranteeItem}>
-                                <span className={styles.check} aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none">
-                                        <path d="M5 12.5 10 17l9-10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                </span>
-                                <span>{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </Container>
+        <CurtainSequence className={styles.page}>
+            <EditorialScroll />
+            <ServicesPreview />
+            <section className={styles.credentials} aria-labelledby="certificaciones">
+                <h2 id="certificaciones"><ScrollCurtain>Trabajos con certificación.</ScrollCurtain></h2>
+                <div>
+                    <h3><ScrollCurtain>Pintura ignífuga</ScrollCurtain></h3>
+                    <p><ScrollCurtain delay={80}>Podemos certificar la aplicación de pintura ignífuga. Si tu proyecto requiere un documento concreto, lo revisamos contigo antes de preparar el presupuesto.</ScrollCurtain></p>
+                    <RouteLink href="/servicios/pintura">Ver pintura</RouteLink>
+                </div>
+                <div>
+                    <h3><ScrollCurtain>Aislamiento exterior</ScrollCurtain></h3>
+                    <p><ScrollCurtain delay={120}>Varo cuenta con certificación para instalar sistemas de aislamiento térmico por el exterior (SATE). Puedes consultarnos qué sistema se adapta a tu fachada.</ScrollCurtain></p>
+                    <RouteLink href="/servicios/aislamiento-acabados">Ver fachadas y SATE</RouteLink>
+                </div>
             </section>
-
-            <section className={styles.context}>
-                <Container className={styles.contextGrid} data-page-stagger="0.1">
-                    <article className={styles.contextCard}>
-                        <h3>Capacidad multi-gremio</h3>
-                        <p>
-                            Pintura, pladur, electricidad, aislamiento, reforma interior y mantenimiento
-                            técnico. Cubrimos el ciclo completo para que el cliente no tenga que coordinar
-                            proveedores dispersos.
-                        </p>
-                    </article>
-                    <article className={styles.contextCard}>
-                        <h3>Intervención a medida</h3>
-                        <p>
-                            Adaptamos cada propuesta al uso real del espacio, al presupuesto disponible y al
-                            calendario operativo de la propiedad, priorizando soluciones duraderas.
-                        </p>
-                    </article>
-                </Container>
+            <section data-home-surface="dark" className={styles.close}>
+                <SectionTopography className={styles.lines} />
+                <h2><ScrollCurtain>¿Por dónde empezamos?</ScrollCurtain></h2>
+                <p><ScrollCurtain delay={90}>Si necesitas varios oficios, cuéntanos qué quieres cambiar. José te ayuda a decidir el orden de los trabajos.</ScrollCurtain></p>
+                <SnowCap depth={9} cover={0.45} buildTime={4}>
+                    <RouteLink href="/presupuesto" className={styles.action}>Pedir presupuesto</RouteLink>
+                </SnowCap>
+                <RouteLink href="/zonas-de-servicio" className={styles.zone}>Consultar zona de servicio</RouteLink>
             </section>
-
-            <ServicesPreview showHeader={false} showViewAll={false} compact />
-
-            <section className={styles.sectors}>
-                <Container>
-                    <header className={styles.sectorsHead} data-page-reveal>
-                        <p className={styles.sectionEyebrow}>Entornos de trabajo</p>
-                        <h2>Adaptamos cada servicio al contexto real del cliente</h2>
-                    </header>
-
-                    <div className={styles.sectorsGrid} data-page-stagger="0.08">
-                        {sectors.map((item) => (
-                            <article key={item.title} className={styles.sectorCard}>
-                                <h3>{item.title}</h3>
-                                <p>{item.description}</p>
-                            </article>
-                        ))}
-                    </div>
-                </Container>
-            </section>
-
-            <FinalCTA />
-        </>
+        </CurtainSequence>
     );
 }

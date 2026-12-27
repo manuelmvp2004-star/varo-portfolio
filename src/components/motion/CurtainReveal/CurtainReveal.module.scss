@@ -1,0 +1,58 @@
+.mask, .label { display: block; }
+.mask {
+    overflow: hidden;
+    padding-block-end: .14em;
+    margin-block-end: -.14em;
+}
+.label {
+    width: fit-content;
+    max-width: 100%;
+    transform-origin: 50% 100%;
+}
+
+
+.mask[data-curtain] {
+    --curtain-duration: .76s;
+    overflow: clip;
+    > .label { width: 100%; }
+
+    &[data-curtain='image'] {
+        padding: 0;
+        margin: 0;
+        > .label { height: 100%; position: relative; }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global([data-sequence]) .mask[data-curtain]:not([data-reveal]):not(:focus-within) > .label {
+        opacity: 0;
+    }
+
+    .mask[data-curtain='image'][data-reveal] > .label {
+        animation: draw-curtain 1.05s cubic-bezier(.2,.76,.22,1) var(--curtain-delay) backwards;
+    }
+
+    .mask[data-curtain]:focus-within > .label { animation: none; }
+
+    .mask[data-reveal] > .label {
+        animation: emerge var(--curtain-duration, .58s)
+            cubic-bezier(.18, .86, .23, 1) var(--curtain-delay) both;
+    }
+
+    :global([data-curtain-paused]) .mask[data-reveal] > .label,
+    :is(a, button):focus-visible .mask[data-reveal] > .label {
+        animation: none;
+    }
+}
+
+@keyframes emerge {
+    from { transform: translate3d(0, 125%, 0) rotate(5deg); }
+}
+
+@keyframes draw-curtain {
+    from {
+        clip-path: var(--curtain-start, inset(100% 0 0));
+        transform: translateY(var(--curtain-offset, 3%));
+    }
+    to { clip-path: inset(0); transform: none; }
+}

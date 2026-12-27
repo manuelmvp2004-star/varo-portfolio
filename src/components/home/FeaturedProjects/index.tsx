@@ -1,47 +1,35 @@
 'use client';
 
-import Link from 'next/link';
+import { ProjectTrigger } from '@/components/projects/ProjectTrigger';
 import { Container } from '@/components/common/Container';
 import { SectionHeading } from '@/components/common/SectionHeading';
 import { Button } from '@/components/common/Button';
 import { useGsapReveal } from '@/hooks/useGsapReveal';
-import type { Project } from '@/types';
+import { stories, type ProjectId } from '@/components/projects/projectStories';
 import styles from './FeaturedProjects.module.scss';
 import { cn } from '@/lib/utils/cn';
 
-const projects: Project[] = [
+const projects: { id: ProjectId; title: string; description: string; category: string; tags: string[] }[] = [
     {
         id: 'vivienda-centro',
         title: 'Reforma integral de vivienda en zona centro',
         description: 'Redistribución interior, renovación de instalaciones y acabados continuos con control de detalle.',
         category: 'Reformas Interiores',
-        location: 'Lucena',
-        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=800&auto=format&fit=crop',
         tags: ['Pladur técnico', 'Electricidad', 'Pintura interior', 'Aislamiento'],
-        year: 2024,
-        featured: true,
     },
     {
         id: 'oficina-corporativa',
         title: 'Adecuación técnica de oficina corporativa',
-        description: 'Intervención por fases con cero interrupciones operativas y entrega coordinada en plazo cerrado.',
+        description: 'Un estudio con sala de reuniones acristalada y luz integrada en el techo de madera.',
         category: 'Mantenimiento y Reforma',
-        location: 'Córdoba',
-        image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop',
         tags: ['Techos continuos', 'Iluminación', 'Pintura técnica'],
-        year: 2023,
-        featured: true,
     },
     {
         id: 'fachada-sate',
         title: 'Rehabilitación de fachada con sistema SATE',
         description: 'Mejora de envolvente térmica y acabado exterior con criterios de durabilidad y eficiencia energética.',
         category: 'Aislamiento y Pintura',
-        location: 'Provincia de Córdoba',
-        image: 'https://images.unsplash.com/photo-1541888069507-6bb9fdf06e89?q=80&w=800&auto=format&fit=crop',
         tags: ['SATE', 'Impermeabilización', 'Revestimientos'],
-        year: 2024,
-        featured: true,
     },
 ];
 
@@ -68,9 +56,8 @@ export function FeaturedProjects({
                 {showHeader && (
                     <div ref={headerRef} className={styles.top}>
                         <SectionHeading
-                            eyebrow="Casos de éxito"
-                            title="Proyectos ejecutados con criterio"
-                            subtitle="Una muestra de intervenciones reales en vivienda y negocio, con foco en control técnico y acabado final."
+                            title="Trabajos seleccionados"
+                            subtitle="Una muestra de intervenciones en viviendas y negocios. Las fotografías son ilustrativas."
                             className="gsap-hidden"
                         />
                         {showViewAll && (
@@ -83,18 +70,17 @@ export function FeaturedProjects({
 
                 <div ref={gridRef} className={cn(styles.grid, 'gsap-stagger-parent')}>
                     {visibleProjects.map((project) => (
-                        <Link key={project.id} href={`/proyectos#${project.id}`} id={project.id} className={styles.card}>
+                        <article key={project.id} id={project.id} className={styles.card}>
+                            <ProjectTrigger id={project.id} title={project.title} />
                             <div className={styles.imageWrapper}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={project.image} alt={project.title} className={styles.image} loading="lazy" />
+                                <img src={stories[project.id].image} alt="" className={styles.image} loading="lazy" />
                                 <div className={styles.overlay} />
                                 <span className={styles.categoryBadge}>{project.category}</span>
                             </div>
                             <div className={styles.content}>
                                 <div className={styles.meta}>
-                                    <span className={styles.year}>{project.year}</span>
-                                    <span className={styles.dot}>·</span>
-                                    <span className={styles.location}>{project.location}</span>
+                                    <span>Proyecto conceptual</span>
                                 </div>
                                 <h3 className={styles.title}>{project.title}</h3>
                                 <p className={styles.excerpt}>{project.description}</p>
@@ -107,7 +93,7 @@ export function FeaturedProjects({
                                     )}
                                 </ul>
                             </div>
-                        </Link>
+                        </article>
                     ))}
                 </div>
             </Container>

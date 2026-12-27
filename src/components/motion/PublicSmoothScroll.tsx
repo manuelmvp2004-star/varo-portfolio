@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { useHomeIntro } from './HomeIntroContext';
+import { commitRouteTransition } from './RouteLink';
+import { isLegalPath } from '@/components/legal/legalPages';
 
 const DESKTOP_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 const SMOOTH_WRAPPER_SELECTOR = '#smooth-wrapper';
@@ -29,12 +31,16 @@ function scrollDocumentToTop() {
 export function PublicSmoothScroll() {
     const pathname = usePathname();
     const prefersReducedMotion = usePrefersReducedMotion();
-    const { isHomeRoute, phase } = useHomeIntro();
+    const { isHomeRoute, isFormRoute } = useHomeIntro();
     const smootherRef = useRef<SmoothScroller | null>(null);
-    const isSmoothReady = !prefersReducedMotion && (!isHomeRoute || phase === 'complete');
+    const isSmoothReady = !prefersReducedMotion && !isHomeRoute && !isFormRoute
+        && pathname !== '/proyectos' && pathname !== '/zonas-de-servicio' && pathname !== '/empresa'
+        && !pathname.startsWith('/servicios') && !isLegalPath(pathname);
 
     useLayoutEffect(() => {
         if (typeof window === 'undefined') return;
+        commitRouteTransition();
+        if (window.location.hash) return;
 
         if (smootherRef.current) {
             smootherRef.current.scrollTo(0, false);

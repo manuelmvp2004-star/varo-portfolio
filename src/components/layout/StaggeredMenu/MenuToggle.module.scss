@@ -1,0 +1,74 @@
+.button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: .55rem;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: clamp(1rem, 1.1vw, 1.125rem);
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.labelWindow {
+    --menu-label-line: 1.55em;
+
+    height: var(--menu-label-line);
+    overflow: hidden;
+}
+
+.labelTrack {
+    display: grid;
+    justify-items: end;
+    grid-auto-rows: var(--menu-label-line);
+    line-height: var(--menu-label-line);
+}
+
+.icon {
+    flex: none;
+    width: 1.45em;
+    height: 1.45em;
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 1px 2px var(--home-edge-shadow, transparent))
+            drop-shadow(0 0 3px var(--home-contrast-halo, transparent));
+    }
+
+    .cross { display: none; }
+}
+
+dialog[data-expanded] {
+    .labelTrack { transform: translateY(-75%); }
+    .icon .plus { display: none; }
+    .icon .cross { display: block; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog .labelTrack { transition: transform .42s cubic-bezier(.24, .69, .24, 1); }
+    .icon svg { transition: filter .16s ease; }
+
+    .icon svg[data-draw],
+    dialog[open][data-expanded] .icon .cross,
+    dialog[open]:not([data-expanded]) .icon .plus {
+        rect, path {
+            stroke-dasharray: var(--mark-length);
+            animation: draw-menu-icon .17s ease-out .18s both;
+        }
+
+        rect {
+            --mark-length: 64;
+            animation: draw-menu-icon .34s ease-out both;
+        }
+
+        path { --mark-length: 12; }
+        path:last-child { animation-delay: .22s; }
+    }
+}
+
+@keyframes draw-menu-icon {
+    from { stroke-dashoffset: var(--mark-length); }
+    to { stroke-dashoffset: 0; }
+}

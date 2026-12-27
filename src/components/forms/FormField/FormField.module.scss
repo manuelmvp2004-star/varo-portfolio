@@ -1,147 +1,132 @@
-@use '@/styles/abstracts/index' as *;
-
 .field {
-    @include flex-col;
-    gap: var(--space-2);
-    width: 100%;
-}
+    position: relative;
+    min-width: 0;
+    display: grid;
+    padding-top: 1.05rem;
+    color: var(--request-ink);
 
-.label {
-    font-size: var(--text-sm);
-    font-weight: var(--fw-medium);
-    color: var(--color-text-dark);
-
-    .required {
-        color: var(--color-error);
-        margin-left: 2px;
+    > svg {
+        position: absolute;
+        top: 1.95rem;
+        right: .15rem;
+        pointer-events: none;
     }
+
+    &::after {
+        content: '';
+        height: 2px;
+        position: absolute;
+        inset: auto 0 0;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    &:focus-within::after { transform: scaleX(1); }
+    &:has(:is([aria-invalid='true'], :user-invalid)) { color: var(--color-surface-error); }
 }
 
 .input {
     width: 100%;
-    padding: var(--space-3) var(--space-4);
-    background-color: var(--color-bg-white);
-    border: 1px solid var(--color-border-dark);
-    border-radius: var(--radius-md);
-    font-family: inherit;
-    font-size: var(--text-base);
-    color: var(--color-text-dark);
-    transition: all $transition-fast;
+    min-width: 0;
+    min-height: 2.7rem;
+    padding: .3rem 0 .65rem;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-surface-border);
+    border-radius: 0;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--request-ink);
+    caret-color: var(--request-ink);
+    scroll-margin-top: calc(var(--card-area, 3rem) + 2rem);
+    scroll-margin-bottom: 3rem;
 
-    &::placeholder {
-        color: var(--color-text-subtle);
-    }
-
-    &:hover {
-        border-color: var(--color-text-medium);
-    }
-
-    @include focus-ring;
+    &:focus { outline: none; }
+    &::placeholder { opacity: 0; color: var(--color-surface-muted); }
+    &:focus::placeholder { opacity: 1; }
+    &:is([aria-invalid='true'], :user-invalid) { border-color: var(--color-surface-error); }
 }
 
-.inputError {
-    border-color: var(--color-error);
+textarea.input { resize: vertical; min-height: 5rem; }
 
-    &:focus-visible {
-        outline-color: var(--color-error);
-    }
+@media (min-width: 861px) and (max-height: 750px) {
+    textarea.input { height: 4.1rem; min-height: 4.1rem; }
 }
 
-// Select specific
-.selectWrapper {
-    position: relative;
-
-    select {
-        appearance: none;
-        padding-right: var(--space-10); // Space for arrow
-    }
+@media (max-width: 860px) and (max-height: 530px) {
+    .input { scroll-margin-top: 5rem; }
 }
 
-.selectIcon {
-    position: absolute;
-    right: var(--space-4);
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    color: var(--color-text-medium);
-}
+:global([data-keyboard-short]) .input { scroll-margin-top: 5rem; }
 
-// Checkbox specific
-.checkboxLabel {
-    @include flex-start;
-    align-items: flex-start;
-    gap: var(--space-3);
+select.input {
     cursor: pointer;
-    position: relative;
+    appearance: none;
+    padding-right: 1.7rem;
+    text-overflow: ellipsis;
 
-    &:hover .checkboxCustom {
-        border-color: var(--color-accent);
-    }
+    &:has(option[value='']:checked):not(:focus) { color: transparent; }
+    option { color: var(--request-ink); background: var(--color-surface-raised); }
 }
 
-.checkboxInput {
-    @include visually-hidden;
-
-    &:checked+.checkboxCustom {
-        background-color: var(--color-accent);
-        border-color: var(--color-accent);
-
-        &::after {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    &:focus-visible+.checkboxCustom {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
-    }
+.label {
+    position: absolute;
+    top: 1.35rem;
+    left: 0;
+    font-size: 1rem;
+    line-height: 1.35;
+    font-weight: 520;
+    color: var(--color-surface-muted);
+    letter-spacing: -.025em;
+    pointer-events: none;
+    transform-origin: top left;
 }
 
-.checkboxCustom {
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--color-border-dark);
-    border-radius: 4px;
-    background-color: var(--color-bg-white);
-    flex-shrink: 0;
-    position: relative;
-    transition: all $transition-fast;
-    margin-top: 2px;
-
-    // Checkmark
-    &::after {
-        content: '';
-        position: absolute;
-        left: 6px;
-        top: 2px;
-        width: 6px;
-        height: 10px;
-        border: solid var(--color-bg-primary);
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg) scale(0.5);
-        opacity: 0;
-        transition: all $transition-fast;
-    }
+.input:focus ~ .label,
+.input:not(select):not(:placeholder-shown) ~ .label,
+select.input:has(option:checked:not([value=''])) ~ .label {
+    color: inherit;
+    font-weight: 650;
+    transform: translateY(-1.35rem) scale(.8);
 }
 
-.checkboxText {
-    font-size: var(--text-sm);
-    color: var(--color-text-medium);
-    line-height: var(--lh-relaxed);
+.agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    color: var(--color-surface-muted);
+    font-size: .88rem;
+    line-height: 1.5;
+    cursor: pointer;
+    width: fit-content;
+
+    input {
+        width: 1.15rem;
+        height: 1.15rem;
+        margin-top: .07rem;
+        flex-shrink: 0;
+        accent-color: var(--request-ink);
+        cursor: pointer;
+    }
 
     a {
-        color: var(--color-text-dark);
         text-decoration: underline;
-
-        &:hover {
-            color: var(--color-accent);
-        }
+        text-underline-offset: .17em;
+        color: var(--request-ink);
+        font-weight: 620;
     }
 }
 
-.errorText {
-    font-size: var(--text-xs);
-    color: var(--color-error);
-    margin-top: -2px;
+.message {
+    margin: .25rem 0 0;
+    color: var(--color-surface-error);
+    font-size: .79rem;
+    line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .field::after, .label { transition: transform 280ms cubic-bezier(.22, .64, .3, 1), color .2s ease; }
+    .input::placeholder { transition: opacity .16s ease; }
 }

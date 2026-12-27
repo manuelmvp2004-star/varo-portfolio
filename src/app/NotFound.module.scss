@@ -1,0 +1,13 @@
+.page { position: relative; }
+.bar {
+    position: absolute;
+    z-index: 1;
+    top: 1rem;
+    inset-inline: var(--home-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-surface-ink);
+    a { font-size: 2.25rem; font-weight: 720; line-height: 1; letter-spacing: -.09em; }
+    sup { font-size: .28em; vertical-align: top; margin-left: .3em; }
+}

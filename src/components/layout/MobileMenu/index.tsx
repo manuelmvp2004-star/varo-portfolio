@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect } from 'react';
+import { RouteLink as Link } from '@/components/motion/RouteLink';
+import { useEffect, useRef } from 'react';
 import { navigation, ctaButton } from '@/data/navigation';
 import { Button } from '@/components/common/Button';
 import styles from './MobileMenu.module.scss';
-import { cn } from '@/lib/utils/cn';
 
 interface MobileMenuProps {
     isOpen: boolean;
@@ -13,36 +12,34 @@ interface MobileMenuProps {
 }
 
 export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
-    // Lock body scroll when open
+    const dialogRef = useRef<HTMLDialogElement>(null);
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
+        const dialog = dialogRef.current;
+        if (!dialog || !isOpen) {
+            dialog?.close();
+            return;
         }
-        return () => { document.body.style.overflow = ''; };
+        const overflow = document.body.style.overflow;
+        dialog.showModal();
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = overflow; };
     }, [isOpen]);
 
     return (
-        <>
-            {/* Backdrop */}
-            <div
-                className={cn(styles.backdrop, isOpen && styles.backdropVisible)}
-                onClick={onClose}
-                aria-hidden="true"
-            />
-
-            {/* Drawer */}
-            <div
-                className={cn(styles.drawer, isOpen && styles.drawerOpen)}
-                role="dialog"
-                aria-modal="true"
+            <dialog
+                ref={dialogRef}
+                id="menu-varo"
+                className={styles.drawer}
                 aria-label="Menú de navegación"
+                onClose={onClose}
+                onClick={event => {
+                    if (event.target === event.currentTarget) onClose();
+                }}
             >
                 {/* Header */}
                 <div className={styles.drawerHeader}>
                     <span className={styles.drawerTitle}>Menú</span>
-                    <button className={styles.closeBtn} onClick={onClose} aria-label="Cerrar menú">
+                    <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Cerrar menú">
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                             <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                         </svg>
@@ -86,7 +83,6 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                         </a>
                     </div>
                 </div>
-            </div>
-        </>
+            </dialog>
     );
 }

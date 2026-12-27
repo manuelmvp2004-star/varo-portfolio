@@ -1,153 +1,123 @@
-import { Container } from '@/components/common/Container';
-import { FinalCTA } from '@/components/home/FinalCTA';
+import { ArrowIcon } from '@/components/common/ArrowIcon';
+import SnowCap from '@/components/common/SnowCap/SnowCap';
+import Image from 'next/image';
+import { RouteLink } from '@/components/motion/RouteLink';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { FounderPortrait, ServicesJump } from './FounderPortrait';
+import { ScrollCurtain, CurtainSequence } from '@/components/motion/CurtainReveal/ScrollCurtain';
+import { EditorialScroll } from '@/components/motion/EditorialScroll';
+import { CompanyScene } from './CompanyStory';
 import styles from './Empresa.module.scss';
-import { cn } from '@/lib/utils/cn';
 
 export const metadata = buildMetadata({
-    title: 'Nuestra Empresa',
-    description: 'Conoce Multiservicios Varo: empresa especializada en reforma técnica, mantenimiento y acabados de alto nivel en Lucena, Córdoba y resto de España.',
+    title: 'Quién está detrás de Varo',
+    description: 'Conoce a José Varo Pérez y cómo trabaja Multiservicios Varo en reformas y mantenimiento desde Lucena, Córdoba.',
     path: '/empresa',
 });
 
-const principles = [
-    {
-        title: 'Criterio Técnico',
-        description:
-            'Planificamos cada intervención antes de empezar. Definimos alcance, secuencia de gremios y controles para evitar improvisación en obra.',
-        icon: (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 5h16M4 12h10M4 19h7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                <path d="M17.5 13.5 20 16l-2.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        ),
-    },
-    {
-        title: 'Ejecución Coordinada',
-        description:
-            'Nuestro equipo alinea oficios y tiempos para que el trabajo avance con orden y trazabilidad. Un único interlocutor para todo el proceso.',
-        icon: (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3.5" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
-                <rect x="14.5" y="4" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
-                <rect x="9" y="14" width="6" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.6" />
-                <path d="M9.5 7h4.5M12 10v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
-        ),
-    },
-    {
-        title: 'Acabado Verificable',
-        description:
-            'Cada entrega incluye revisión de detalle y validación final. No cerramos una obra hasta que el resultado cumple el estándar acordado.',
-        icon: (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3.5 5.5 6v5.8c0 4 2.4 7.7 6.5 8.7 4.1-1 6.5-4.7 6.5-8.7V6L12 3.5Z" stroke="currentColor" strokeWidth="1.6" />
-                <path d="m9.3 12.3 1.9 1.9 3.8-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-        ),
-    },
+const services = [
+    { title: 'Pintura y acabados', description: 'Preparamos las superficies y cuidamos el acabado de paredes, techos y fachadas.', href: '/servicios/pintura' },
+    { title: 'Pladur y techos', description: 'Levantamos tabiques y montamos falsos techos para reorganizar y acondicionar espacios.', href: '/servicios/pladur-techos' },
+    { title: 'Electricidad', description: 'Adaptamos instalaciones, iluminación y tomas de corriente a las necesidades del espacio.', href: '/servicios/electricidad' },
+    { title: 'Fontanería y termos', description: 'Instalamos las tomas de agua de baños y cocinas y cambiamos termos.', href: '/servicios/fontaneria' },
+    { title: 'Tejados y cubiertas', description: 'Reparamos tejados, impermeabilizamos cubiertas y colocamos canalones.', href: '/servicios/tejados-cubiertas' },
+    { title: 'Fachadas y SATE', description: 'Aislamos por el exterior y renovamos los revestimientos de la fachada.', href: '/servicios/aislamiento-acabados' },
+    { title: 'Reformas interiores', description: 'Coordinamos los oficios para renovar una estancia, una vivienda completa o un local.', href: '/servicios/reformas-interiores' },
+    { title: 'Mantenimiento y reparaciones', description: 'Atendemos arreglos puntuales y reparaciones que necesitan varios oficios.', href: '/servicios/mantenimiento' },
 ];
 
 const phases = [
-    {
-        title: 'Diagnóstico inicial',
-        description:
-            'Analizamos el estado real del espacio, condicionantes técnicos y objetivos de uso para proponer una solución viable desde el primer día.',
-    },
-    {
-        title: 'Propuesta cerrada',
-        description:
-            'Entregamos alcance, materiales y planificación con criterios claros de coste, plazo y calidad, evitando ambigüedades en la ejecución.',
-    },
-    {
-        title: 'Obra controlada',
-        description:
-            'Coordinamos los gremios en secuencia eficiente, con seguimiento continuo y comunicación estructurada durante todo el proyecto.',
-    },
-    {
-        title: 'Entrega documentada',
-        description:
-            'Finalizamos con revisión técnica, validación de acabados y traspaso ordenado de la intervención para cerrar con garantías.',
-    },
+    { title: 'Revisar antes de proponer', description: 'Vemos cómo se usa el espacio y qué necesita: una distribución nueva, reparar una superficie o adaptar la instalación. Si varios oficios se pisan entre sí, lo resolvemos en la planificación.' },
+    { title: 'Acordar el alcance', description: 'Concretamos las partidas, los materiales y el orden de los trabajos. Si al abrir un tabique o levantar un revestimiento aparece un imprevisto, te explicamos el cambio antes de seguir.' },
+    { title: 'Revisar contigo al final', description: 'Comprobamos remates, uniones y funcionamiento. Aprovechamos ese repaso para hablar de cómo cuidar los acabados y qué conviene revisar con el tiempo.' },
 ];
 
 export default function EmpresaPage() {
     return (
-        <>
-            <section className={cn(styles.hero, 'section--dark')}>
-                <Container>
-                    <div className={styles.heroContent} data-page-reveal data-page-y="24">
-                        <span className={styles.eyebrow}>Empresa</span>
-                        <h1 className={styles.title}>Multiservicios Varo: ejecución técnica con estándar premium</h1>
-                        <p className={styles.subtitle}>
-                            Somos una firma especializada en reforma y mantenimiento con base en Lucena (Córdoba).
-                            Trabajamos con método, control y oficio para entregar resultados sólidos en vivienda,
-                            local comercial y activos corporativos.
-                        </p>
+        <CurtainSequence className={styles.page}>
+            <EditorialScroll />
+            <section className={styles.hero} aria-labelledby="empresa-title">
+                <div className={styles.intro}>
+                    <p className={styles.eyebrow}><ScrollCurtain>La empresa · Lucena, Córdoba</ScrollCurtain></p>
+                    <h1 id="empresa-title"><ScrollCurtain delay={80}>Detrás de Varo</ScrollCurtain><em><ScrollCurtain delay={155}>está José.</ScrollCurtain></em></h1>
+                    <div className={styles.profile}>
+                        <p><ScrollCurtain delay={220}>José Varo Pérez está al frente de Multiservicios Varo. Desde Lucena coordinamos reformas y trabajos de mantenimiento para viviendas y locales.</ScrollCurtain></p>
                     </div>
-
-                    <dl className={styles.metrics} data-page-stagger="0.08" data-page-y="14">
-                        <div className={styles.metric}>
-                            <dt>+10 años</dt>
-                            <dd>de experiencia acumulada en obra y mantenimiento</dd>
-                        </div>
-                        <div className={styles.metric}>
-                            <dt>48 h</dt>
-                            <dd>para respuesta inicial y estudio de viabilidad</dd>
-                        </div>
-                        <div className={styles.metric}>
-                            <dt>1 interlocutor</dt>
-                            <dd>coordinando gremios, plazos y control de calidad</dd>
-                        </div>
-                    </dl>
-                </Container>
+                    <ScrollCurtain block delay={300}><div className={styles.heroLinks}>
+                        <RouteLink className={styles.button} href="/contacto">Habla con Varo <span aria-hidden="true"><ArrowIcon /></span></RouteLink>
+                        <ServicesJump />
+                    </div></ScrollCurtain>
+                </div>
+                <div className={styles.display}>
+                    <FounderPortrait />
+                    <RouteLink className={styles.reforms} href="/servicios/reformas-interiores">
+                        <strong><ScrollCurtain>Reformas interiores</ScrollCurtain></strong><small><ScrollCurtain delay={95}>Viviendas y locales</ScrollCurtain></small>
+                    </RouteLink>
+                    <RouteLink className={styles.maintenance} href="/servicios/mantenimiento">
+                        <strong><ScrollCurtain>Mantenimiento</ScrollCurtain></strong><small><ScrollCurtain delay={95}>Trabajos puntuales</ScrollCurtain></small>
+                    </RouteLink>
+                </div>
             </section>
-
-            <section className={styles.principles}>
-                <Container>
-                    <header className={styles.sectionHead} data-page-reveal>
-                        <p className={styles.sectionEyebrow}>Principios de trabajo</p>
-                        <h2>Cómo protegemos la calidad en cada proyecto</h2>
-                        <p>
-                            Nuestro diferencial no es prometer más: es ejecutar con una metodología
-                            constante que reduce incidencias y mejora el resultado final.
-                        </p>
-                    </header>
-
-                    <div className={styles.grid} data-page-stagger="0.1">
-                        {principles.map((item) => (
-                            <article key={item.title} className={styles.valueCard}>
-                                <span className={styles.icon}>{item.icon}</span>
-                                <h3>{item.title}</h3>
-                                <p>{item.description}</p>
-                            </article>
-                        ))}
-                    </div>
-                </Container>
+            <section className={styles.story} aria-label="Cómo surge una reforma">
+                <div className={styles.sectionIntro}>
+                    <h2><ScrollCurtain>Todo empieza por entender el espacio.</ScrollCurtain></h2>
+                    <p><ScrollCurtain delay={115}>En una vivienda importa cómo se vive cada estancia. En un local, cómo se atiende, se circula o se trabaja. José escucha qué quieres cambiar y ayuda a ordenar las decisiones antes de empezar la obra.</ScrollCurtain></p>
+                </div>
+                <figure className={styles.storyImage}>
+                    <ScrollCurtain media><Image src="/images/proyecto-cocina.webp" alt="Cocina conceptual con luz natural, madera y revestimientos claros"
+                        width={1100} height={780} sizes="(max-width: 760px) calc(100vw - 32px), 56vw" unoptimized /></ScrollCurtain>
+                    <figcaption><ScrollCurtain delay={150}>Imagen conceptual · Distribución y acabados</ScrollCurtain></figcaption>
+                </figure>
             </section>
-
+            <CompanyScene />
+            <section id="que-hacemos" className={styles.services} tabIndex={-1}>
+                <div className={styles.sectionIntro}>
+                    <h2><ScrollCurtain>Qué hacemos.</ScrollCurtain></h2>
+                    <p><ScrollCurtain delay={115}>Podemos encargarnos de un trabajo puntual o coordinar varios oficios en la misma reforma.</ScrollCurtain></p>
+                </div>
+                <ul className={styles.serviceList}>
+                    {services.map(service => (
+                        <li key={service.href}>
+                            <RouteLink href={service.href}>
+                                <span><strong><ScrollCurtain>{service.title}</ScrollCurtain></strong><small><ScrollCurtain delay={95}>{service.description}</ScrollCurtain></small></span>
+                            </RouteLink>
+                        </li>
+                    ))}
+                </ul>
+            </section>
             <section className={styles.process}>
-                <Container>
-                    <header className={styles.sectionHead} data-page-reveal>
-                        <p className={styles.sectionEyebrow}>Método operativo</p>
-                        <h2>Un proceso pensado para evitar improvisaciones</h2>
-                    </header>
-
-                    <ol className={styles.timeline} data-page-stagger="0.09">
-                        {phases.map((phase, index) => (
-                            <li key={phase.title} className={styles.timelineItem}>
-                                <span className={styles.step}>Fase {(index + 1).toString().padStart(2, '0')}</span>
-                                <div className={styles.timelineBody}>
-                                    <h3>{phase.title}</h3>
-                                    <p>{phase.description}</p>
-                                </div>
-                            </li>
-                        ))}
-                    </ol>
-                </Container>
+                <div className={styles.sectionIntro}>
+                    <h2><ScrollCurtain>Cómo trabajamos.</ScrollCurtain></h2>
+                </div>
+                <ol className={styles.steps}>
+                    {phases.map((phase, index) => (
+                        <li key={phase.title}>
+                            <div className={styles.phase} aria-hidden="true"><ScrollCurtain>0{index + 1}</ScrollCurtain></div>
+                            <h3><ScrollCurtain>{phase.title}</ScrollCurtain></h3>
+                            <p><ScrollCurtain delay={115}>{phase.description}</ScrollCurtain></p>
+                        </li>
+                    ))}
+                </ol>
+                <div className={styles.projectLink}>
+                    <ScrollCurtain block delay={160}><RouteLink className={styles.button} href="/proyectos">Explorar proyectos <span aria-hidden="true"><ArrowIcon /></span></RouteLink></ScrollCurtain>
+                </div>
             </section>
-
-            <FinalCTA />
-        </>
+            <section className={styles.story} aria-label="Qué contar para empezar">
+                <figure className={styles.storyImage}>
+                    <ScrollCurtain media><Image src="/images/proyecto-bano.webp" alt="Baño conceptual con ducha, mueble de madera y revestimiento mineral"
+                        width={1100} height={780} sizes="(max-width: 760px) calc(100vw - 32px), 56vw" unoptimized /></ScrollCurtain>
+                    <figcaption><ScrollCurtain delay={150}>Imagen conceptual · Materiales en zonas húmedas</ScrollCurtain></figcaption>
+                </figure>
+                <div className={styles.sectionIntro}>
+                    <h2><ScrollCurtain>Cuéntanos qué quieres cambiar.</ScrollCurtain></h2>
+                    <p><ScrollCurtain delay={115}>Con saber dónde está el inmueble, qué problema quieres resolver y cuándo te gustaría empezar, podemos valorar el trabajo. Si tienes medidas, fotos o un plano, podemos comentarlos después.</ScrollCurtain></p>
+                    <ScrollCurtain block delay={160}>
+                        <SnowCap depth={8} cover={0.5} theme="light">
+                            <RouteLink className={styles.button} href="/presupuesto">Pedir presupuesto <span aria-hidden="true"><ArrowIcon /></span></RouteLink>
+                        </SnowCap>
+                    </ScrollCurtain>
+                </div>
+            </section>
+        </CurtainSequence>
     );
 }

@@ -8,9 +8,12 @@ export type HomeIntroPhase = 'idle' | 'overlay' | 'settled' | 'content' | 'compl
 
 interface HomeIntroContextValue {
     isHomeRoute: boolean;
+    isFormRoute: boolean;
     isReadyForReveals: boolean;
     phase: HomeIntroPhase;
     setPhase: (phase: HomeIntroPhase) => void;
+    lightsReady: boolean;
+    setLightsReady: (ready: boolean) => void;
 }
 
 const HomeIntroContext = createContext<HomeIntroContextValue | null>(null);
@@ -22,6 +25,7 @@ export function HomeIntroProvider({
 }) {
     const pathname = usePathname();
     const isHomeRoute = pathname === '/';
+    const isFormRoute = pathname === '/presupuesto' || pathname === '/contacto';
 
     useEffect(() => {
         if (!isHomeRoute) {
@@ -30,7 +34,7 @@ export function HomeIntroProvider({
     }, [isHomeRoute]);
 
     return (
-        <HomeIntroProviderState key={pathname} isHomeRoute={isHomeRoute}>
+        <HomeIntroProviderState key={pathname} isHomeRoute={isHomeRoute} isFormRoute={isFormRoute}>
             {children}
         </HomeIntroProviderState>
     );
@@ -39,20 +43,26 @@ export function HomeIntroProvider({
 function HomeIntroProviderState({
     children,
     isHomeRoute,
+    isFormRoute,
 }: {
     children: React.ReactNode;
     isHomeRoute: boolean;
+    isFormRoute: boolean;
 }) {
     const [phase, setPhase] = useState<HomeIntroPhase>(isHomeRoute ? 'idle' : 'complete');
+    const [lightsReady, setLightsReady] = useState(false);
 
     const value = useMemo(
         () => ({
             isHomeRoute,
+            isFormRoute,
             isReadyForReveals: !isHomeRoute || phase === 'complete',
             phase,
             setPhase,
+            lightsReady,
+            setLightsReady,
         }),
-        [isHomeRoute, phase]
+        [isHomeRoute, isFormRoute, phase, lightsReady]
     );
 
     return <HomeIntroContext.Provider value={value}>{children}</HomeIntroContext.Provider>;
