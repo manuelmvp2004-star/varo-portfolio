@@ -86,6 +86,11 @@ export function CursorTrail() {
 
         function move(event: PointerEvent) {
             if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+            // A fixed canvas inside a transformed dialog can enlarge its scroll area.
+            if (event.target.closest('[data-no-cursor-trail]')) {
+                if (frame) reset();
+                return;
+            }
             const style = getComputedStyle(event.target);
             if (!style.cursor.includes('varo-square-')) {
                 if (frame) reset();

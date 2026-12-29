@@ -6,6 +6,7 @@ import { useHomeIntro } from '../HomeIntroContext';
 import {
     HOME_INTRO_STORAGE_KEY,
     HOME_INTRO_LOADING_ATTR,
+    HOME_INTRO_PLAYED_ATTR,
     armHomeIntroDocument,
     clearHomeIntroDocumentState,
 } from '../homeIntro.shared';
@@ -38,13 +39,14 @@ export function IntroOverlay({ children }: { children: ReactNode }) {
             setPhase('complete');
         }
 
-        if (hasPlayed || prefersReducedMotion || document.documentElement.hasAttribute('data-home-return')) {
+        const root = document.documentElement;
+        if (hasPlayed || prefersReducedMotion || root.hasAttribute('data-home-return')
+            || root.getAttribute(HOME_INTRO_PLAYED_ATTR) === '1' || window.scrollY > 0) {
             finish();
             return;
         }
 
         setPhase('overlay');
-        const root = document.documentElement;
         root.setAttribute(HOME_INTRO_LOADING_ATTR, '');
         armHomeIntroDocument(false);
         const timeout = setTimeout(finish, 1750);
@@ -53,6 +55,7 @@ export function IntroOverlay({ children }: { children: ReactNode }) {
         const ready = photo instanceof HTMLImageElement ? photo.decode() : Promise.resolve();
         void ready.then(() => {
             if (listeners.signal.aborted) return;
+            if (!root.hasAttribute(HOME_INTRO_LOADING_ATTR)) return finish();
             clearTimeout(timeout);
             root.removeAttribute(HOME_INTRO_LOADING_ATTR);
             const curtain = curtainRef.current;

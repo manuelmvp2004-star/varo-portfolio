@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Manrope, Playfair_Display } from 'next/font/google';
-import Script from 'next/script';
 import { headers } from 'next/headers';
 import { themeBootstrap } from '@/components/layout/ThemeToggle/theme';
+import { buildHomeIntroBootstrapScript } from '@/components/motion/homeIntro.shared';
 import '@/styles/globals.scss';
 
 const manrope = Manrope({
@@ -78,10 +78,13 @@ export default async function RootLayout({
       className={`${manrope.variable} ${playfair.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Run while parsing the HTML, before the first paint or any Next.js chunks. */}
+        <script id="varo-prepaint" nonce={nonce} dangerouslySetInnerHTML={{ __html:
+          `document.documentElement.setAttribute('data-js', '1');${themeBootstrap}
+          if (location.pathname === '/') { ${buildHomeIntroBootstrapScript()} }` }} />
+      </head>
       <body className="app-root">
-        <Script id="document-js-flag" strategy="beforeInteractive" nonce={nonce}>
-          {`document.documentElement.setAttribute('data-js', '1');${themeBootstrap}`}
-        </Script>
         {children}
       </body>
     </html>

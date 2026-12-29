@@ -18,7 +18,7 @@ export function proxy(request: NextRequest) {
         return new NextResponse(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
 
-    // Both Next's hydration scripts and our two pre-paint scripts use this
+    // Both Next's hydration scripts and our pre-paint script use this
     // response's nonce. Never cache or reuse the resulting HTML across visits.
     const nonce = randomBytes(18).toString('base64');
     const policy = [

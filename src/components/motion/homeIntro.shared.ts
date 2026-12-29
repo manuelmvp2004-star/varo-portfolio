@@ -16,6 +16,13 @@ export function buildHomeIntroBootstrapScript() {
             root.setAttribute('${HOME_INTRO_PLAYED_ATTR}', hasPlayed ? '1' : '0');
             if (!hasPlayed && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
                 root.setAttribute('${HOME_INTRO_LOADING_ATTR}', '');
+                // Release the cover if the client bundle never arrives. A late
+                // hydration must not replay the intro over an already visible page.
+                window.setTimeout(function () {
+                    if (!root.hasAttribute('${HOME_INTRO_LOADING_ATTR}')) return;
+                    root.setAttribute('${HOME_INTRO_PLAYED_ATTR}', '1');
+                    root.removeAttribute('${HOME_INTRO_LOADING_ATTR}');
+                }, 4000);
             }
             if (new URLSearchParams(location.search).get('grid') === '1') root.setAttribute('data-home-grid', '');
         })();

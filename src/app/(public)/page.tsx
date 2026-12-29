@@ -1,12 +1,9 @@
 import Image from 'next/image';
-import Script from 'next/script';
-import { headers } from 'next/headers';
 import { Hero } from '@/components/home/Hero';
 import { SectionTopography } from '@/components/home/SectionTopography';
 import { CurtainSequence, ScrollCurtain } from '@/components/motion/CurtainReveal/ScrollCurtain';
 import { EditorialScroll } from '@/components/motion/EditorialScroll';
 import { RouteLink } from '@/components/motion/RouteLink';
-import { buildHomeIntroBootstrapScript } from '@/components/motion/homeIntro.shared';
 import { buildMetadata } from '@/lib/seo/metadata';
 import styles from './Home.module.scss';
 
@@ -62,16 +59,9 @@ function HomeImage({ image, alt = '', delay = 0 }: { image: string; alt?: string
     );
 }
 
-export default async function Home() {
-    const nonce = (await headers()).get('x-nonce') ?? undefined;
+export default function Home() {
     return (
         <>
-            <Script
-                id="home-intro-bootstrap"
-                nonce={nonce}
-                strategy="beforeInteractive"
-                dangerouslySetInnerHTML={{ __html: buildHomeIntroBootstrapScript() }}
-            />
             <div className={styles.home}>
                 <EditorialScroll />
                 <Hero />

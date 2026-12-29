@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { RouteLink } from '@/components/motion/RouteLink';
 import { useHomeIntro } from '@/components/motion/HomeIntroContext';
@@ -17,31 +17,37 @@ export function CookieNotice() {
     const title = useRef<HTMLHeadingElement>(null);
     const { isHomeRoute, phase, lightsReady } = useHomeIntro();
     const reduced = usePrefersReducedMotion();
+    const playedIntro = useRef(false);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (phase === 'overlay') playedIntro.current = true;
         if (isLegalPath(pathname) || choice || (isHomeRoute && phase !== 'complete')) return;
-        try {
-            const saved = localStorage.getItem(cookieNoticeKey);
-            if (saved === 'acknowledged' || saved === 'dismissed') return;
-        } catch { /* The notice can still be dismissed for this visit. */ }
-
         const dialog = modal.current;
-        if (!dialog || dialog.open) return;
+        if (!dialog) return;
         const show = () => {
-            if (dialog.open || !dialog.isConnected) return;
+            if (!dialog.isConnected || choice) return;
+            try {
+                const saved = localStorage.getItem(cookieNoticeKey);
+                if (saved === 'acknowledged' || saved === 'dismissed') {
+                    if (dialog.open) dialog.close();
+                    return;
+                }
+            } catch { /* The notice can still be dismissed for this visit. */ }
+            if (dialog.open) return;
             dialog.showModal();
             title.current?.focus({ preventScroll: true });
         };
-        if (isHomeRoute && !reduced && !lightsReady) {
-            // If the 3D wire is visible, wait for the renderer to finish the last bulb.
-            const timer = window.setTimeout(() => {
-                const wire = document.querySelector('[data-lights-webgl]');
-                if (!wire || wire.getBoundingClientRect().bottom <= 0) show();
-            }, 1700);
-            return () => window.clearTimeout(timer);
-        }
-        const frame = requestAnimationFrame(show);
-        return () => cancelAnimationFrame(frame);
+        // Only wait on the first animated entry. A failed WebGL load must never
+        // suppress the notice, and going back from a legal page must show it immediately.
+        const wait = playedIntro.current && !reduced && !lightsReady;
+        const timer = wait ? window.setTimeout(show, 1700) : undefined;
+        if (!wait) show();
+        const restore = (event: PageTransitionEvent) => { if (event.persisted) show(); };
+        window.addEventListener('pageshow', restore);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('pageshow', restore);
+        };
     }, [pathname, isHomeRoute, phase, lightsReady, reduced]);
 
     function choose(value: NonNullable<typeof choice>) {
@@ -51,14 +57,16 @@ export function CookieNotice() {
     }
 
     return (
-        <dialog ref={modal} className={styles.dialog} aria-labelledby="cookie-notice-title"
-            aria-describedby="cookie-notice-description">
-            <h2 ref={title} id="cookie-notice-title" tabIndex={-1}>Cookies y privacidad</h2>
-            <p id="cookie-notice-description">Recordamos tus preferencias en este navegador. La web no usa cookies de publicidad ni de analítica.</p>
-            <div className={styles.actions}>
-                <RouteLink href="/politica-de-cookies" onNavigate={() => modal.current?.close()}>Leer la política</RouteLink>
-                <button type="button" onClick={() => choose('dismissed')}>Seguir sin confirmar</button>
-                <button type="button" onClick={() => choose('acknowledged')}>Entendido</button>
+        <dialog ref={modal} className={styles.dialog} aria-labelledby="cookie-notice-title" data-no-cursor-trail
+            aria-describedby="cookie-notice-description" onCancel={event => event.preventDefault()}>
+            <div className={styles.panel}>
+                <h2 ref={title} id="cookie-notice-title" tabIndex={-1}>Cookies y privacidad</h2>
+                <p id="cookie-notice-description">Recordamos tus preferencias en este navegador. No usamos cookies de publicidad ni de analítica.</p>
+                <RouteLink className={styles.policy} href="/politica-de-cookies">Leer la política</RouteLink>
+                <div className={styles.actions}>
+                    <button type="button" onClick={() => choose('dismissed')}>Seguir sin confirmar</button>
+                    <button type="button" onClick={() => choose('acknowledged')}>Entendido</button>
+                </div>
             </div>
         </dialog>
     );

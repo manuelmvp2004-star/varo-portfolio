@@ -38,6 +38,13 @@ html {
     background-color: var(--color-bg-canvas);
 }
 
+// Lenis already interpolates wheel input. Native anchor scrolling remains
+// available on touch screens without a second easing pass.
+html.lenis, html.lenis body { scroll-behavior: auto; }
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
 body {
     font-family: var(--font-body);
     font-size: var(--text-base);
@@ -177,11 +184,11 @@ section {
 @media (prefers-reduced-motion: no-preference) {
     html[data-varo-transition]:not([data-home-return='snapshot']) {
         &::view-transition-old(root) {
-            animation: route-out .26s ease-in both;
+            animation: route-out .16s ease-in both;
         }
 
         &::view-transition-new(root) {
-            animation: route-in .42s var(--ease-out) both;
+            animation: route-in .28s var(--ease-out) both;
         }
     }
 
@@ -200,7 +207,7 @@ section {
     }
 
     html[data-home-intro-loading] [data-home-intro-target='header'] {
-        animation: home-header-loading 2.2s step-end both;
+        visibility: hidden;
     }
 
     html[data-home-intro-route='home'][data-home-intro-played='0']:not([data-home-intro-loading]) [data-home-intro-target='header'] {
@@ -222,11 +229,6 @@ section {
 
 @keyframes home-return-in {
     from { opacity: 0; transform: translateY(14px); }
-}
-
-@keyframes home-header-loading {
-    from { visibility: hidden; }
-    to { visibility: visible; }
 }
 
 @keyframes home-header-entry {

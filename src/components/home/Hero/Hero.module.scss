@@ -366,7 +366,6 @@
     grid-template-rows: .65rem minmax(3rem, 12svh) minmax(4rem, 22svh) auto 1fr auto;
     gap: var(--home-grid-gap);
     pointer-events: none;
-    animation: skeleton-guard 2.2s step-end both;
 }
 
 .skeleton span { background: rgb(17 17 16 / .09); border-radius: .22rem; }
@@ -384,8 +383,6 @@
 .skeletonDetails { grid-area: 6 / 1 / 7 / -1; grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr) minmax(13rem, 1.1fr); }
 .skeletonDetails span { height: 2rem; }
 .skeletonDetails span:nth-child(2) { height: .75rem; }
-
-@keyframes skeleton-guard { to { visibility: hidden; } }
 
 @media (prefers-reduced-motion: no-preference) {
     :global(html[data-home-intro-route='home'][data-home-intro-played='0']:not([data-home-intro-loading])) .hero {
