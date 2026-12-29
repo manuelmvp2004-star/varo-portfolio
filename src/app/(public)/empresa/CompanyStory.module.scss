@@ -63,7 +63,8 @@
 
     @supports (animation-timeline: view()) {
         .frame, .frame img, .veil {
-            animation: widen auto ease-in-out both;
+            animation: widen ease-in-out both;
+            animation-duration: auto;
             animation-timeline: --camera;
             animation-range: contain 0% contain 81%;
         }

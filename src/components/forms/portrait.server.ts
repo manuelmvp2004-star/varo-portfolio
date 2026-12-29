@@ -1,11 +1,9 @@
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import sharp from 'sharp';
 import { createWorker, OEM, PSM } from 'tesseract.js';
 import { createActionLimit } from './actionLimit.server';
 import { containsVulgarity } from './moderation';
 
-const resolve = createRequire(join(process.cwd(), 'package.json'));
 let active = 0;
 const allowPortrait = createActionLimit(24, 6, 60_000);
 
@@ -27,7 +25,7 @@ export async function inspectPortrait(file: File): Promise<PortraitResult> {
         if (metadata?.format !== 'jpeg' || !metadata.width || metadata.width !== metadata.height) return { status: 'invalid' };
         // A fresh JPEG removes original metadata and never references a URL or a path from the form.
         const image = await decoder.jpeg({ quality: 87 }).toBuffer();
-        const langPath = join(dirname(resolve.resolve('@tesseract.js-data/spa')), '4.0.0_best_int');
+        const langPath = join(process.cwd(), 'node_modules', '@tesseract.js-data', 'spa', '4.0.0_best_int');
         const worker = await createWorker('spa', OEM.LSTM_ONLY, { langPath, cacheMethod: 'none' });
         let timeout: ReturnType<typeof setTimeout> | undefined;
         try {
