@@ -326,9 +326,7 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-  gl.deleteShader(shader);
-  return null;
+  return shader;
 };
 
 const link = (gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: string): Program | null => {
@@ -342,17 +340,17 @@ const link = (gl: WebGL2RenderingContext, vertexSource: string, fragmentSource: 
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
-  const uniforms: Record<string, WebGLUniformLocation | null> = {};
+  return { program, uniforms: {} };
+};
+
+const resolveUniforms = (gl: WebGL2RenderingContext, { program, uniforms }: Program) => {
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i);
     if (info) uniforms[info.name] = gl.getUniformLocation(program, info.name);
   }
-  return { program, uniforms };
+  return true;
 };
 
 const convexHull = (points: [number, number][]) => {
@@ -447,6 +445,8 @@ const StickerPeel = ({
     });
     if (!root || !canvas || !hit || !parent || !gl) return undefined;
 
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    let linked = false;
     const program = link(gl, VERTEX, FRAGMENT);
     const post = link(gl, POST_VERTEX, POST_FRAGMENT);
     if (!program || !post) return undefined;
@@ -893,6 +893,15 @@ const StickerPeel = ({
 
     const frame = (now: number) => {
       raf = 0;
+      if (!linked) {
+        if (gl.isContextLost()) return;
+        if (parallel && [program, post].some(pass => !gl.getProgramParameter(pass.program, parallel.COMPLETION_STATUS_KHR))) {
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+        if (!resolveUniforms(gl, program) || !resolveUniforms(gl, post)) return;
+        linked = true;
+      }
       if (resizePending) {
         resizePending = false;
         applyLayout();

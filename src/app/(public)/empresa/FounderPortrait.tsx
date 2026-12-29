@@ -118,11 +118,16 @@ export function FounderPortrait() {
         const spin = ring.current;
         if (!node || !spin || reduced) return;
         const compact = window.matchMedia('(max-width: 760px)');
+        const desktopRing = spin.querySelector<HTMLElement>('[data-desktop-ring]');
         let frame = 0;
         let previous = 0;
         let rotation = 0;
         let scrollTurn = 0;
 
+        let progress = 0;
+        const measure = () => {
+            progress = Math.max(0, Math.min(1, -node.getBoundingClientRect().top / Math.max(node.offsetHeight, 1)));
+        };
         function update(now: number) {
             if (!node || !spin) return;
             if (previous) {
@@ -130,22 +135,29 @@ export function FounderPortrait() {
                 rotation = (rotation + Math.min(50, now - previous) / duration * 360) % 360;
             }
             previous = now;
-            const progress = Math.max(0, Math.min(1, -node.getBoundingClientRect().top / node.offsetHeight));
             scrollTurn += (progress * 54 - scrollTurn) * .065;
-            spin.style.setProperty('--orbit-turn', (rotation + scrollTurn) + 'deg');
+            const angle = (rotation + scrollTurn) + 'deg';
+            if (compact.matches) spin.style.setProperty('--orbit-turn', angle);
+            else if (desktopRing) desktopRing.style.transform = 'rotateY(' + angle + ')';
             frame = requestAnimationFrame(update);
         }
 
         const observer = new IntersectionObserver(([entry]) => {
             cancelAnimationFrame(frame);
             previous = 0;
-            if (entry.isIntersecting) frame = requestAnimationFrame(update);
+            if (entry.isIntersecting) {
+                measure();
+                window.addEventListener('scroll', measure, { passive: true });
+                frame = requestAnimationFrame(update);
+            } else window.removeEventListener('scroll', measure);
         });
         observer.observe(node);
         return () => {
             observer.disconnect();
+            window.removeEventListener('scroll', measure);
             cancelAnimationFrame(frame);
             spin.style.removeProperty('--orbit-turn');
+            desktopRing?.style.removeProperty('transform');
         };
     }, [reduced]);
 
@@ -157,7 +169,7 @@ export function FounderPortrait() {
                         unoptimized
                         alt="Retrato en blanco y negro de José Varo Pérez" preload />
                     <div className={styles.ringPosition} aria-hidden="true">
-                        <div className={styles.orbit}>
+                        <div className={styles.orbit} data-desktop-ring>
                             {panels.map(panel => <OrbitPanel panel={panel} key={panel.angle} />)}
                         </div>
                     </div>

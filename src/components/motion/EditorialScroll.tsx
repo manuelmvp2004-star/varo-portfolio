@@ -18,7 +18,7 @@ export function EditorialScroll() {
             if (disposed) return;
             const scroll = new Lenis({
                 autoRaf: true,
-                lerp: .105,
+                lerp: .16,
                 syncTouch: false,
                 prevent: node => node instanceof HTMLDialogElement,
             });

@@ -460,7 +460,7 @@ const StringLights = ({
         alpha: true,
         antialias: false,
         premultipliedAlpha: true,
-        powerPreference: 'high-performance'
+        powerPreference: 'default'
       });
     } catch {
       return undefined;
@@ -641,7 +641,10 @@ const StringLights = ({
       depthWrite: false
     });
 
-    const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    const sceneTarget = new THREE.WebGLRenderTarget(1, 1, {
+      type: THREE.HalfFloatType,
+      samples: matchMedia('(pointer: coarse)').matches ? 0 : 2
+    });
     const mips = Array.from(
       { length: 6 },
       () =>
@@ -1080,7 +1083,7 @@ const StringLights = ({
       width = w;
       height = h;
       anchorOffset = offset;
-      const dpr = Math.min(1.5, Math.max(0.75, Math.sqrt(900000 / (w * h))), window.devicePixelRatio || 1);
+      const dpr = Math.min(1.4, Math.max(0.75, Math.sqrt(650000 / (w * h))), window.devicePixelRatio || 1);
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
       const distance = h / 2 / Math.tan(Math.PI / 12);
@@ -1112,6 +1115,10 @@ const StringLights = ({
     const loop = now => {
       raf = 0;
       if (!visible || contextLost || !live.current.play) return;
+      if (last && pinned.index < 1 && now - last < 15) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
       const frame = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       clock += frame;

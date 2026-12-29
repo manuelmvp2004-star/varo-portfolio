@@ -14,7 +14,7 @@ const MAX_PULSES = 4;
 const BLOOM_LEVELS = 4;
 const SCULPT_SIZE = 256;
 const SCULPT_SPAN = 48;
-const MAX_CELLS = 200000;
+const MAX_CELLS = 115000;
 const SUN = [-0.81, 0.58, -0.02];
 const DIRECTIONS = { forward: [0, 1], backward: [0, -1], left: [-1, 0], right: [1, 0] };
 const HOVER_EFFECTS = ['lift', 'trace', 'light'];
@@ -750,7 +750,7 @@ const Topography = ({
       antialias: ratio < 1.5,
       depth: true,
       stencil: false,
-      powerPreference: 'high-performance'
+      powerPreference: 'default'
     });
     if (!container || !canvas || !gl) return undefined;
     cancelAnimationFrame(releaseRef.current);
@@ -1296,7 +1296,7 @@ const Topography = ({
       sizedDpr = s.dpr;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2, Math.sqrt(1050000 / (view.width * view.height)));
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       render();
@@ -1306,6 +1306,11 @@ const Topography = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
+      // Leave GPU time for foreground scrolling on high-refresh screens.
+      if (last && now - last < 31) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       if (!ready) {
         if (gl.isContextLost()) return;
         if (!linked()) {

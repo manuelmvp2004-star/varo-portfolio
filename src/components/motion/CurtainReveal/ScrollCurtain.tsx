@@ -18,7 +18,7 @@ export function CurtainSequence({ children, className }: { children: ReactNode; 
                 entry.target.setAttribute('data-reveal', '');
                 observer.unobserve(entry.target);
             }
-        }, { rootMargin: '0px 0px -3% 0px' });
+        }, { rootMargin: '64px 0px 80px 0px' });
         node.dataset.sequence = '';
         node.querySelectorAll('[data-curtain]').forEach(element => observer.observe(element));
         return () => {

@@ -12,7 +12,7 @@
 
 
 .mask[data-curtain] {
-    --curtain-duration: .76s;
+    --curtain-duration: .62s;
     overflow: clip;
     > .label { width: 100%; }
 
@@ -29,14 +29,14 @@
     }
 
     .mask[data-curtain='image'][data-reveal] > .label {
-        animation: draw-curtain 1.05s cubic-bezier(.2,.76,.22,1) var(--curtain-delay) backwards;
+        animation: draw-curtain .78s cubic-bezier(.2,.76,.22,1) var(--curtain-delay) backwards;
     }
 
     .mask[data-curtain]:focus-within > .label { animation: none; }
 
     .mask[data-reveal] > .label {
         animation: emerge var(--curtain-duration, .58s)
-            cubic-bezier(.18, .86, .23, 1) var(--curtain-delay) both;
+            cubic-bezier(.18, .86, .23, 1) var(--curtain-delay) backwards;
     }
 
     :global([data-curtain-paused]) .mask[data-reveal] > .label,

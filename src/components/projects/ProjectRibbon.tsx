@@ -115,7 +115,7 @@ export function ProjectRibbon() {
                 element.style.visibility = entry === 0 ? 'hidden' : 'visible';
                 element.style.transform = entry === 1 ? 'none' :
                     `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${cardDepth.toFixed(2)}px) rotateX(${(16 * remaining).toFixed(2)}deg)`;
-                image.style.filter = entry === 1 ? '' : `blur(${(11 * (1 - entry) ** 1.35).toFixed(2)}px)`;
+                image.style.filter = entry === 1 || touchScreen.matches ? '' : `blur(${(8 * (1 - entry) ** 1.35).toFixed(2)}px)`;
                 caption.style.opacity = String(clamp((entry - .72) / .28));
             }
         };
@@ -130,7 +130,10 @@ export function ProjectRibbon() {
         function tick(now: number) {
             frame = 0;
             if (!visible || document.hidden || !motionQuery.matches) return;
-            if (touchScreen.matches && document.querySelector('dialog[open]')) return;
+            if (document.querySelector('dialog[open]')) return;
+            // A native swipe, focus jump or scrollbar move can land before
+            // the scroll event. Never overwrite it with an automatic frame.
+            if (window.scrollY !== lastScrollY) manual = true;
             const delta = Math.min(64, Math.max(0, now - lastFrame));
             lastFrame = now;
             if (!manual) elapsed += delta;

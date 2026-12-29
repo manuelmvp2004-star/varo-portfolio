@@ -16,7 +16,10 @@ export function SectionTopography({ className }: { className: string }) {
         if (!area.current || reduced) return;
 
         const observer = new IntersectionObserver(([entry]) => {
-            setNearViewport(entry.isIntersecting);
+            if (!entry.isIntersecting) return;
+            // The renderer suspends offscreen. Reuse its buffers when scrolling back.
+            setNearViewport(true);
+            observer.disconnect();
         }, { rootMargin: '260px 0px' });
         observer.observe(area.current);
         return () => observer.disconnect();

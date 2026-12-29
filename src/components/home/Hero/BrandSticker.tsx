@@ -31,14 +31,11 @@ export function BrandSticker() {
         const observer = new ResizeObserver(() => {
             const image = artwork.getBoundingClientRect();
             const area = stage.getBoundingClientRect();
-            setPlacement({
-                stage,
-                width: image.width,
-                offset: {
-                    x: image.left + image.width / 2 - (area.left + area.width / 2),
-                    y: image.top + image.height / 2 - (area.top + area.height / 2),
-                },
-            });
+            const x = image.left + image.width / 2 - (area.left + area.width / 2);
+            const y = image.top + image.height / 2 - (area.top + area.height / 2);
+            setPlacement(previous => previous?.stage === stage && previous.width === image.width
+                && previous.offset.x === x && previous.offset.y === y
+                ? previous : { stage, width: image.width, offset: { x, y } });
         });
         observer.observe(artwork);
         observer.observe(stage);

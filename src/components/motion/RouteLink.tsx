@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { ComponentProps } from 'react';
+import { useRef, type ComponentProps } from 'react';
 
 let finishNavigation: (() => void) | undefined;
 
@@ -10,12 +10,28 @@ export function commitRouteTransition() {
     finishNavigation?.();
 }
 
-export function RouteLink({ href, onNavigate, replace, scroll, ...props }: ComponentProps<typeof Link>) {
+export function RouteLink({ href, onNavigate, replace, scroll, prefetch, onPointerEnter, onFocus, ...props }: ComponentProps<typeof Link>) {
     const router = useRouter();
     const pathname = usePathname();
+    const warmed = useRef<string | null>(null);
+    // The full footer can enter the viewport at once. Reserve network capacity
+    // for visible images and only warm a destination on explicit interest.
+    const warm = () => {
+        if (typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')
+            || href === pathname || prefetch != null || warmed.current === href
+            || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        warmed.current = href;
+        router.prefetch(href, { onInvalidate: () => { warmed.current = null; } });
+    };
 
     return (
-        <Link {...props} href={href} replace={replace} scroll={scroll} onNavigate={event => {
+        <Link {...props} href={href} replace={replace} scroll={scroll} prefetch={prefetch ?? false}
+            onPointerEnter={event => {
+                onPointerEnter?.(event);
+                if (event.pointerType === 'mouse') warm();
+            }}
+            onFocus={event => { onFocus?.(event); if (event.currentTarget.matches(':focus-visible')) warm(); }}
+            onNavigate={event => {
             let prevented = false;
             onNavigate?.({ preventDefault() { prevented = true; event.preventDefault(); } });
             if (prevented || typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')
@@ -35,7 +51,7 @@ export function RouteLink({ href, onNavigate, replace, scroll, ...props }: Compo
                 if (returningHome) delete root.dataset.homeReturn;
             };
             const committed = new Promise<void>(resolve => {
-                const timeout = window.setTimeout(() => finishNavigation?.(), 850);
+                const timeout = window.setTimeout(() => finishNavigation?.(), 220);
                 finishNavigation = () => {
                     window.clearTimeout(timeout);
                     finishNavigation = undefined;
@@ -55,8 +71,7 @@ export function RouteLink({ href, onNavigate, replace, scroll, ...props }: Compo
 
             void (async () => {
                 const main = document.querySelector('main');
-                const out = main?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, fill: 'forwards' });
-                await out?.finished.catch(() => {});
+                const out = main?.animate([{ opacity: 1 }, { opacity: .8 }], { duration: 120, fill: 'forwards' });
                 await navigate();
                 out?.cancel();
                 if (returningHome) {
