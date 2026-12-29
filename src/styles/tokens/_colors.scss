@@ -1,16 +1,20 @@
 // ============================================================
 // COLOR TOKENS — Multiservicios Varo
-// Direction: Petroleum emerald + Warm gold + Ivory marble + Graphite
+// Direction: crema, carbón y madera.
 // ============================================================
 
 :root {
+  --color-brand-forest: #2d211b;
+  --color-brand-paper: #fbf7ec;
+  --color-brand-ink: #111110;
+
   // --- Backgrounds ---
-  --color-bg-primary:    #102F2D;   // Deep petroleum
-  --color-bg-secondary:  #17413E;   // Emerald-dark surface
-  --color-bg-card:       #1D4D49;   // Elevated dark card
-  --color-bg-light:      #F3EEE3;   // Marble ivory section
+  --color-bg-primary:    #171717;
+  --color-bg-secondary:  #232323;
+  --color-bg-card:       #2d2d2d;
+  --color-bg-light:      #efeeeb;
   --color-bg-white:      #FFFFFF;
-  --color-bg-canvas:     #F8F4EA;   // Site canvas
+  --color-bg-canvas:     #f9f8f6;
 
   // --- Brand Accent ---
   --color-accent:        #BE9659;   // Warm refined gold
@@ -20,18 +24,18 @@
 
   // --- Text ---
   --color-text-primary:  #F7F2E6;   // On dark backgrounds
-  --color-text-inverse:  #1C2A2A;   // Strong text on light backgrounds
+  --color-text-inverse:  #222222;
   --color-text-muted:    rgba(247, 242, 230, 0.72);
   --color-text-subtle:   rgba(247, 242, 230, 0.52);
-  --color-text-dark:     #202C2B;   // Body text on light bg
-  --color-text-medium:   #4E605F;   // Secondary text on light bg
-  --color-text-soft:     #687978;   // Long supporting copy
+  --color-text-dark:     #242424;
+  --color-text-medium:   #4e4c49;
+  --color-text-soft:     #605d59;
 
   // --- Borders ---
   --color-border:        rgba(190, 150, 89, 0.34);
   --color-border-light:  rgba(247, 242, 230, 0.2);
-  --color-border-dark:   rgba(28, 42, 42, 0.14);
-  --color-border-strong: rgba(28, 42, 42, 0.26);
+  --color-border-dark:   rgba(66, 45, 28, 0.17);
+  --color-border-strong: rgba(66, 45, 28, 0.31);
 
   // --- Status ---
   --color-success:       #4CAF82;
@@ -39,6 +43,48 @@
   --color-warning:       #E8A951;
 
   // --- Overlay ---
-  --color-overlay:       rgba(16, 47, 45, 0.74);
-  --color-overlay-dark:  rgba(16, 47, 45, 0.9);
+  --color-overlay:       rgba(36, 26, 21, 0.74);
+  --color-overlay-dark:  rgba(36, 26, 21, 0.9);
+
+  --background-plaster:
+    radial-gradient(ellipse 70rem 34rem at 94% 4%, rgb(143 128 107 / .18), transparent 72%),
+    radial-gradient(ellipse 58rem 30rem at 5% 22%, rgb(255 255 255 / .92), transparent 80%),
+    radial-gradient(ellipse 62rem 40rem at 5% 94%, rgb(154 148 135 / .14), transparent 76%);
+  --background-charcoal:
+    radial-gradient(ellipse 68rem 30rem at 86% 0%, rgb(230 223 210 / .10), transparent 73%),
+    radial-gradient(ellipse 55rem 27rem at 12% 89%, rgb(218 219 221 / .07), transparent 68%);
+
+  --color-surface: #f9f8f6;
+  --color-surface-raised: #ffffff;
+  --color-surface-ink: #171717;
+  --color-surface-muted: #565452;
+  --color-surface-accent: #644932;
+  --color-surface-border: #b6b2ac;
+  --color-surface-error: #912b1f;
+}
+
+html[data-varo-theme='dark'] {
+  color-scheme: dark;
+  --color-brand-forest: #f0dfc9;
+  --color-bg-light: #222222;
+  --color-bg-white: #282828;
+  --color-bg-canvas: #141414;
+  --color-text-inverse: #f6f5f2;
+  --color-text-dark: #f6f5f2;
+  --color-text-medium: #d0ceca;
+  --color-text-soft: #c4c0bb;
+  --color-accent-dark: #d4ae8c;
+  --color-border-dark: rgb(246 225 201 / .17);
+  --color-border-strong: rgb(246 225 201 / .31);
+  --background-plaster:
+    radial-gradient(ellipse 68rem 34rem at 90% 4%, rgb(229 221 207 / .11), transparent 72%),
+    radial-gradient(ellipse 58rem 36rem at 7% 84%, rgb(201 213 222 / .07), transparent 72%);
+
+  --color-surface: #171717;
+  --color-surface-raised: #242424;
+  --color-surface-ink: #f8f7f4;
+  --color-surface-muted: #cccbc7;
+  --color-surface-accent: #eacbac;
+  --color-surface-border: #656361;
+  --color-surface-error: #ffb6a8;
 }

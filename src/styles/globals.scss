@@ -21,7 +21,16 @@
 // ============================================================
 
 :root {
+    --color-footer: #141414;
     --header-height: clamp(4.4rem, 4.8vw, 5.2rem);
+    --home-intro-enter-duration: 380ms;
+    --home-intro-travel-duration: 540ms;
+    --home-intro-travel-delay: calc(var(--home-intro-enter-duration) + 350ms);
+    --home-intro-settled: calc(var(--home-intro-travel-delay) + var(--home-intro-travel-duration));
+    --home-intro-content-delay: calc(var(--home-intro-settled) + 90ms);
+    --home-intro-content-duration: 420ms;
+    --home-gutter: clamp(1rem, 2.15vw, 2.6rem);
+    --home-grid-gap: clamp(.55rem, 1.25vw, 1.2rem);
 }
 
 html {
@@ -36,11 +45,14 @@ body {
     line-height: var(--lh-normal);
     letter-spacing: 0.004em;
     color: var(--color-text-dark);
-    background:
-        radial-gradient(circle at 12% -8%, rgba(23, 65, 62, 0.09) 0%, transparent 42%),
-        radial-gradient(circle at 88% 10%, rgba(190, 150, 89, 0.08) 0%, transparent 36%),
-        var(--color-bg-canvas);
+    background: var(--color-bg-canvas);
     text-rendering: optimizeLegibility;
+}
+
+// Safari uses the root canvas when rubber-banding past the end of the page.
+html:has(#smooth-content > footer) {
+    background-color: var(--color-footer);
+    overscroll-behavior-y: none;
 }
 
 .app-root {
@@ -51,30 +63,53 @@ body {
     min-height: 100vh;
 }
 
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    html {
+        --varo-cursor: url('/varo-square-black.svg') 5 5;
+    }
+
+    html[data-varo-theme='dark'], [data-home-surface='dark'], .section--dark,
+    [data-form-card], header:is([data-surface='hero'], [data-surface='dark']) {
+        --varo-cursor: url('/varo-square-white.svg') 5 5;
+    }
+
+    html, [data-home-surface='dark'], .section--dark, [data-form-card], header[data-surface] {
+        cursor: var(--varo-cursor), auto;
+    }
+
+    a[href], button:where(:enabled), summary, [role='button']:where(:not([aria-disabled='true'])) {
+        cursor: var(--varo-cursor), pointer;
+    }
+}
+
 // Selection
 ::selection {
-    background-color: var(--color-accent-muted);
-    color: var(--color-text-inverse);
+    background-color: #b9d8fa;
+    color: #14171c;
+    text-shadow: none;
 }
 
 // Scrollbar (WebKit)
 ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 5px;
+    height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--color-bg-canvas);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(43, 74, 72, 0.82);
+    background: rgb(120 118 114 / .42);
     border-radius: var(--radius-full);
-    border: 2px solid var(--color-bg-canvas);
 
     &:hover {
-        background: rgba(58, 94, 91, 0.94);
+        background: rgb(120 118 114 / .78);
     }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-width: thin; scrollbar-color: rgb(120 118 114 / .52) transparent; }
 }
 
 // Typography defaults
@@ -139,23 +174,62 @@ section {
     margin: var(--space-6) 0;
 }
 
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='header'] {
-    opacity: 0;
-    visibility: hidden;
-    filter: blur(10px);
-    transform: translate3d(0, -1rem, 0);
-    will-change: transform, filter, opacity;
+@media (prefers-reduced-motion: no-preference) {
+    html[data-varo-transition]:not([data-home-return='snapshot']) {
+        &::view-transition-old(root) {
+            animation: route-out .26s ease-in both;
+        }
+
+        &::view-transition-new(root) {
+            animation: route-in .42s var(--ease-out) both;
+        }
+    }
+
+    html[data-home-return='snapshot'] {
+        &::view-transition-old(root) {
+            animation: home-return-out .48s ease both;
+        }
+
+        &::view-transition-new(root) {
+            animation: home-return-in .55s var(--ease-out) both;
+        }
+    }
+
+    html[data-home-return='entry'] #inicio-portada {
+        animation: home-return-in .55s var(--ease-out) both;
+    }
+
+    html[data-home-intro-loading] [data-home-intro-target='header'] {
+        animation: home-header-loading 2.2s step-end both;
+    }
+
+    html[data-home-intro-route='home'][data-home-intro-played='0']:not([data-home-intro-loading]) [data-home-intro-target='header'] {
+        animation: home-header-entry 160ms ease-out var(--home-intro-settled) both;
+    }
 }
 
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-eyebrow'],
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-heading'],
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-sub'],
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-ctas'],
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-note'],
-html[data-js='1'][data-home-intro-route='home'][data-home-intro-played='0'] [data-home-intro-target='hero-badges'] {
-    opacity: 0;
-    visibility: hidden;
-    filter: blur(14px);
-    transform: translate3d(0, 1.75rem, 0);
-    will-change: transform, filter, opacity;
+@keyframes route-out {
+    to { opacity: 0; transform: translateY(-7px); }
+}
+
+@keyframes route-in {
+    from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes home-return-out {
+    to { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes home-return-in {
+    from { opacity: 0; transform: translateY(14px); }
+}
+
+@keyframes home-header-loading {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+}
+
+@keyframes home-header-entry {
+    from { opacity: 0; visibility: hidden; }
+    to { opacity: 1; visibility: visible; }
 }

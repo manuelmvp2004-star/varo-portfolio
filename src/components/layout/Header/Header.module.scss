@@ -1,297 +1,138 @@
 @use '@/styles/abstracts/index' as *;
 
-.header {
+.homeHeader {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto;
     z-index: $z-sticky;
-    padding: clamp(0.9rem, 1.8vw, 1.25rem) 0;
-    border-bottom: 1px solid transparent;
-    background: linear-gradient(180deg,
-            rgba(16, 47, 45, 0.92) 0%,
-            rgba(16, 47, 45, 0.72) 66%,
-            rgba(16, 47, 45, 0.26) 100%);
-    backdrop-filter: blur(8px);
-    transform: translateY(0);
-    will-change: transform, background-color, border-color, box-shadow;
-    transition:
-        background-color var(--duration-normal) var(--ease-out),
-        box-shadow var(--duration-normal) var(--ease-out),
-        border-color var(--duration-normal) var(--ease-out),
-        padding var(--duration-fast) var(--ease-out),
-        backdrop-filter var(--duration-normal) var(--ease-out);
+    --home-edge-shadow: rgb(0 0 0 / .78);
+    --home-contrast-halo: rgb(0 0 0 / .58);
 
-    &.scrolled {
-        padding: var(--space-2) 0;
-        background: rgba(16, 47, 45, 0.95);
-        backdrop-filter: blur(14px);
-        border-bottom-color: var(--color-border-light);
-        box-shadow: 0 12px 30px rgba(8, 25, 24, 0.34);
+    color: var(--color-brand-paper);
+    padding-block: .5rem;
+    background: transparent;
+    border: 0;
+    backdrop-filter: none;
+    pointer-events: none;
+    transition: color .16s ease;
+
+    &[data-surface='light'],
+    &[data-surface='split'] :is(.clock, .homeMenu) {
+        --home-edge-shadow: rgb(45 32 21 / .23);
+        --home-contrast-halo: color-mix(in srgb, var(--color-surface) 90%, transparent);
+
+        color: var(--color-surface-ink);
+    }
+    &[data-surface='light'] { transition: none; }
+    &:not([data-surface='light']) { text-shadow: 0 1px 5px rgb(0 0 0 / .8); }
+    &[data-surface='split'] .clock {
+        text-shadow: none;
+        margin-left: calc(5.2vw - var(--home-grid-gap) / 2);
+    }
+
+    .inner {
+        pointer-events: none;
+        max-width: none;
+        display: grid;
+        align-items: center;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--home-grid-gap);
+        padding-inline: var(--home-gutter);
+        min-height: 3.1rem;
     }
 }
 
-.inner {
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: 0 var(--container-px);
-    @include flex-between;
-    gap: var(--space-6);
-    min-height: calc(var(--header-height) - var(--space-4));
+.homeLogo, .homeMenu {
+    text-shadow: 0 1px 2px var(--home-edge-shadow), 0 0 6px var(--home-contrast-halo);
 }
 
-// Logo
-.logo {
-    @include flex-start;
-    gap: var(--space-3);
-    flex-shrink: 0;
-    text-decoration: none;
-    @include focus-ring;
-
-    &:hover .logoMark {
-        border-color: var(--color-accent);
-        background: linear-gradient(145deg, rgba(190, 150, 89, 0.3) 0%, rgba(190, 150, 89, 0.12) 100%);
-    }
-}
-
-.logoMark {
-    width: 42px;
-    height: 42px;
-    background: linear-gradient(145deg, rgba(190, 150, 89, 0.22) 0%, rgba(190, 150, 89, 0.08) 100%);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    @include flex-center;
-    font-family: var(--font-display);
-    font-weight: var(--fw-semibold);
-    font-size: 0.8rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-text-primary);
-    transition: border-color $transition-normal, background $transition-normal, color $transition-normal;
-    flex-shrink: 0;
-}
-
-.logoText {
-    @include flex-col;
-    gap: 2px;
-}
-
-.logoMain {
+.homeLogo {
+    display: flex;
+    align-items: flex-start;
+    width: fit-content;
+    color: inherit;
     font-family: var(--font-body);
-    font-weight: var(--fw-semibold);
-    font-size: 0.83rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--color-text-primary);
+    font-size: clamp(1.7rem, 2.4vw, 2.25rem);
+    font-weight: 720;
     line-height: 1;
-}
+    letter-spacing: -.08em;
+    pointer-events: auto;
 
-.logoSub {
-    font-family: var(--font-body);
-    font-weight: var(--fw-medium);
-    font-size: 0.66rem;
-    color: var(--color-accent);
-    line-height: 1;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-}
-
-// Desktop Nav
-.nav {
-    @include bp-max-lg {
-        display: none;
+    sup {
+        position: static;
+        margin: .25em 0 0 .45em;
+        font-size: .24em;
+        font-weight: 400;
+        letter-spacing: 0;
     }
 }
 
-.navList {
-    @include flex-start;
-    gap: var(--space-2);
-}
+.location { display: contents; }
 
-.navItem {
-    position: relative;
-}
-
-.hasDropdown {
-    &::after {
-        content: '';
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: min(18rem, 90vw);
-        height: var(--space-3);
-    }
-
-    &:hover .navLink {
-        color: var(--color-text-primary);
-    }
-}
-
-.navLink {
-    @include flex-center;
-    gap: var(--space-1);
-    position: relative;
-    padding: 0.55rem 0.8rem;
-    font-size: 0.74rem;
-    font-weight: var(--fw-semibold);
-    text-transform: uppercase;
-    letter-spacing: 0.11em;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: var(--radius-sm);
-    transition: color $transition-fast, background-color $transition-fast, opacity $transition-fast;
+.seat, .clock {
+    font-weight: 650;
+    font-size: clamp(.65rem, 1vw, .84rem);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    @include focus-ring;
-
-    &::after {
-        content: '';
-        position: absolute;
-        left: 0.8rem;
-        right: 0.8rem;
-        bottom: 0.34rem;
-        height: 1px;
-        border-radius: var(--radius-full);
-        background-color: var(--color-accent);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform $transition-normal;
-    }
-
-    &:hover {
-        color: var(--color-text-primary);
-        background-color: rgba(190, 150, 89, 0.08);
-    }
-
-    &:hover::after,
-    &:focus-visible::after {
-        transform: scaleX(1);
-    }
 }
 
-.chevron {
-    transition: transform $transition-fast;
+.seat { grid-column: 2; }
+.clock { grid-column: 4; }
 
-    .hasDropdown:hover & {
-        transform: rotate(180deg);
-    }
-}
-
-// Dropdown
-.dropdown {
-    position: absolute;
-    top: calc(100% + var(--space-3));
-    left: 50%;
-    transform: translateX(-50%);
-    background-color: rgba(21, 57, 53, 0.98);
-    border: 1px solid var(--color-border-light);
-    border-radius: var(--radius-lg);
-    box-shadow: 0 18px 40px rgba(8, 25, 24, 0.4);
-    padding: var(--space-2);
-    min-width: min(260px, 90vw);
-    animation: dropdownIn 0.22s var(--ease-out) forwards;
-}
-
-@keyframes dropdownIn {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}
-
-.dropdownList {
-    @include flex-col;
-    gap: var(--space-1);
-}
-
-.dropdownLink {
-    display: block;
-    padding: 0.62rem var(--space-4);
-    font-size: 0.84rem;
-    font-weight: var(--fw-medium);
-    color: var(--color-text-muted);
-    border-radius: var(--radius-sm);
-    letter-spacing: 0.01em;
-    transition: color $transition-fast, background-color $transition-fast;
-    @include focus-ring;
-
-    &:hover {
-        color: var(--color-text-primary);
-        background-color: var(--color-accent-muted);
-    }
-}
-
-// Actions
-.actions {
-    @include flex-start;
-    gap: var(--space-3);
-    flex-shrink: 0;
-}
-
-.ctaDesktop {
-    font-size: 0.74rem !important;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    border-color: var(--color-border-light) !important;
-    background-color: rgba(247, 242, 230, 0.04) !important;
-
-    &:hover {
-        border-color: var(--color-accent) !important;
-        color: var(--color-accent) !important;
-    }
-
-    @include bp-max-lg {
-        display: none !important;
-    }
-}
-
-// Hamburger
-.hamburger {
-    @include flex-col;
-    gap: 4px;
-    width: 42px;
-    height: 42px;
-    padding: var(--space-2);
+.homeActions {
+    grid-column: 5 / -1;
+    justify-self: end;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border-light);
-    background-color: rgba(247, 242, 230, 0.04);
-    transition: border-color $transition-fast, background-color $transition-fast;
-    @include focus-ring;
+    gap: clamp(.35rem, 1.15vw, 1.2rem);
+    width: max-content;
+    pointer-events: none;
 
-    @include bp-lg {
-        display: none;
+    > button { pointer-events: auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @media (min-width: 861px) {
+        .homeHeader[data-surface='split'] .clock { animation: header-ink .24s .32s backwards; }
+        .homeHeader[data-surface='split'] .homeMenu { animation: header-ink .18s .04s backwards; }
     }
 
-    &:hover {
-        border-color: var(--color-accent);
-        background-color: var(--color-accent-muted);
-    }
+    .homeLogo, .homeMenu { transition: text-shadow .16s ease; }
+}
 
-    span {
-        display: block;
-        width: 18px;
-        height: 1px;
-        background-color: var(--color-text-primary);
-        border-radius: var(--radius-full);
-        transition: transform $transition-normal, opacity $transition-fast;
+@keyframes header-ink {
+    from { color: var(--color-brand-paper); text-shadow: 0 1px 5px rgb(0 0 0 / .8); }
+}
+
+@media (max-width: 860px) {
+    .homeHeader[data-surface='split'] {
+        .location { display: none; }
+        .homeMenu {
+            color: inherit;
+            --home-edge-shadow: rgb(0 0 0 / .78);
+            --home-contrast-halo: rgb(0 0 0 / .58);
+        }
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .header,
-    .navLink,
-    .dropdownLink,
-    .logoMark,
-    .hamburger,
-    .ctaDesktop {
-        transition: none !important;
+@media (max-width: 640px) {
+    .homeHeader .inner {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        column-gap: .6rem;
     }
+
+    .homeActions { grid-area: 1 / 3; }
+    .location {
+        grid-area: 1 / 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        column-gap: .55rem;
+        line-height: 1.25;
+    }
+}
+
+@media (max-width: 440px) {
+    .homeHeader .inner { row-gap: 0; }
+    .location { grid-area: 2 / 1 / 3 / -1; justify-content: flex-start; }
 }

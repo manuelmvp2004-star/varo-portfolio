@@ -1,6 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Manrope, Playfair_Display } from 'next/font/google';
 import Script from 'next/script';
+import { headers } from 'next/headers';
+import { themeBootstrap } from '@/components/layout/ThemeToggle/theme';
 import '@/styles/globals.scss';
 
 const manrope = Manrope({
@@ -16,6 +18,8 @@ const playfair = Playfair_Display({
   display: 'swap',
 });
 
+export const viewport: Viewport = { themeColor: '#141414' };
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://multiserviciosvaro.com'),
   applicationName: 'Multiservicios Varo',
@@ -24,12 +28,15 @@ export const metadata: Metadata = {
     template: '%s | Multiservicios Varo',
   },
   description:
-    'Empresa especializada en pintura, pladur, electricidad, reformas interiores, mantenimiento y aislamiento en Lucena, Córdoba y resto de España. Presupuesto sin compromiso.',
+    'Pintura, pladur, tejados, fachadas y SATE, electricidad, fontanería, reformas y mantenimiento en Lucena y Córdoba. Presupuesto sin compromiso.',
   keywords: [
     'reformas lucena',
     'pintura cordoba',
     'pladur cordoba',
     'electricidad cordoba',
+    'fontanería lucena',
+    'tejados cordoba',
+    'fachadas SATE',
     'reformas interiores',
     'mantenimiento hogar',
     'aislamiento térmico',
@@ -46,7 +53,6 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
   },
-  themeColor: '#102F2D',
   robots: {
     index: true,
     follow: true,
@@ -60,27 +66,21 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html
       lang="es"
       className={`${manrope.variable} ${playfair.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2894764728187717"
-          crossOrigin="anonymous"
-        ></script>
-      </head>
       <body className="app-root">
-        <Script id="document-js-flag" strategy="beforeInteractive">
-          {`document.documentElement.setAttribute('data-js', '1');`}
+        <Script id="document-js-flag" strategy="beforeInteractive" nonce={nonce}>
+          {`document.documentElement.setAttribute('data-js', '1');${themeBootstrap}`}
         </Script>
         {children}
       </body>

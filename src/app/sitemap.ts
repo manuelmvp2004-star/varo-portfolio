@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { services } from '@/data/services';
-
-const BASE_URL = 'https://multiserviciosvaro.es';
+import { BASE_URL } from '@/lib/seo/metadata';
 
 export default function sitemap(): MetadataRoute.Sitemap {
     // Base public routes

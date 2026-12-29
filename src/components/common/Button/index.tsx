@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import type { LinkProps } from 'next/link';
+import { RouteLink as Link } from '@/components/motion/RouteLink';
 import { cn } from '@/lib/utils/cn';
 import styles from './Button.module.scss';
 
@@ -15,6 +16,7 @@ interface ButtonBaseProps {
 
 interface ButtonAsButton extends ButtonBaseProps {
     href?: undefined;
+    onNavigate?: never;
     type?: 'button' | 'submit' | 'reset';
     onClick?: () => void;
     disabled?: boolean;
@@ -23,6 +25,7 @@ interface ButtonAsButton extends ButtonBaseProps {
 interface ButtonAsLink extends ButtonBaseProps {
     href: string;
     type?: undefined;
+    onNavigate?: LinkProps['onNavigate'];
     onClick?: () => void;
     disabled?: undefined;
 }
@@ -37,6 +40,7 @@ export function Button({
     children,
     href,
     onClick,
+    onNavigate,
     ...rest
 }: ButtonProps) {
     const classes = cn(
@@ -49,7 +53,7 @@ export function Button({
 
     if (href) {
         return (
-            <Link href={href} className={classes} onClick={onClick}>
+            <Link href={href} className={classes} onClick={onClick} onNavigate={onNavigate}>
                 {children}
             </Link>
         );
